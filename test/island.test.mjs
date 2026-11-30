@@ -61,7 +61,8 @@ async function until(fn, timeout = 2000) {
 /** 创建已就绪的根 Context（cordis 的 plugin() 异步执行 apply，必须 await）。 */
 async function makeRoot(config) {
   const root = new Context()
-  await root.plugin(plugin, config)
+  // Tests must not spawn the bundled menu-bar panel.
+  await root.plugin(plugin, { autoLaunchPanel: false, ...config })
   return root
 }
 
