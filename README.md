@@ -92,7 +92,7 @@ DSH 进程
 - **工具调用**：`PreToolUse` / `PostToolUse` / `PostToolUseFailure` 实时展示正在执行的工具
 - **面板审批**：`approval/request` → 面板出现「需要授权」卡，点「允许 / 拒绝」直接回写 DSH
 - **子代理**：`SubagentStart` / `SubagentStop`
-- **状态变化**：`agent/status` → 面板状态灯与提示
+- **状态变化**：`agent/status` → 面板状态灯与提示；`idle` 额外发送 `Stop`，让 CodeIsland 等面板把会话结算为完成
 - **零侵入**：不修改 DSH 配置、不拦截工具决策（`next()` 总是放行）
 
 ## 事件映射
@@ -105,7 +105,7 @@ DSH 进程
 | `tools/post-execute` | PostToolUse / PostToolUseFailure | 通知 |
 | `approval/request` | **PermissionRequest**（阻塞） | 双向 · 面板批准/拒绝回写 |
 | `subagent/start` / `subagent/end` | SubagentStart / Stop | 通知 |
-| `agent/status` | Notification | 通知 |
+| `agent/status` | Notification（`idle` 时为 Stop） | 通知 / 轮次结束 |
 
 > 事件发送对 DSH 是**旁路观察**：`PreToolUse` / `PostToolUse` 监听器总是调用 `next()` 放行，发送失败也不影响 agent 执行。唯一「停留等待」的是 `approval/request` —— 这是审批的语义本身。
 

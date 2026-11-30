@@ -61,7 +61,7 @@ export const provide = ['island']
  *   approval/request       → PermissionRequest（阻塞，面板回写决策）
  *   subagent/start         → SubagentStart
  *   subagent/end           → SubagentStop
- *   agent/status           → Notification
+ *   agent/status           → Notification（idle → Stop，作为轮次结束信号）
  *
  * 借鉴 CodeIsland（wxtsky/CodeIsland）的 NSPanel + NWListener + SwiftUI
  * 实现，但不需要安装任何第三方应用——面板随插件分发、插件启动即拉起。
@@ -151,7 +151,8 @@ export class IslandService extends Service {
       ctx.on('agent/status' as any, (agent: any) => {
         const status = agent?.status ?? ''
         void this.emit({
-          hook_event_name: 'Notification',
+          // DSH has no Stop hook; idle is the end-of-turn signal.
+          hook_event_name: status === 'idle' ? 'Stop' : 'Notification',
           session_id: this.sessionIdOf(agent),
           agent_id: this.idOf(agent),
           message: `Agent status: ${status}`,

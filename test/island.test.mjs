@@ -229,3 +229,21 @@ test('subagent/start → SubagentStart，agent/status → Notification', async (
     await island.close()
   }
 })
+
+test('agent/status idle → Stop，让面板结算轮次', async () => {
+  const island = await createMockIsland()
+  try {
+    const root = await makeRoot({ socketPath: island.socketPath })
+
+    root.emit('agent/status', { id: 'sess-2', status: 'idle' })
+
+    await until(() => island.received.some((e) => e.hook_event_name === 'Stop'))
+    const stop = island.received.find((e) => e.hook_event_name === 'Stop')
+    assert.equal(stop.session_id, 'sess-2')
+    assert.equal(stop.message, 'Agent status: idle')
+    assert.equal(stop._source, 'dsh')
+    assert.ok(!island.received.some((e) => e.hook_event_name === 'Notification'))
+  } finally {
+    await island.close()
+  }
+})
